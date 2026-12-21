@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const page=await browser.newPage({reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('ninefold:tutorial:v1','seen'))
  page.setDefaultTimeout(4000)
  await page.route('http://localhost:4173/',r=>r.fulfill({path:'dist/index.html'}))
  await page.goto('http://localhost:4173/')

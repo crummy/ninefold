@@ -7,8 +7,9 @@ const sides=['rotateY(90deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg
 const spacing=(n:number)=>Math.min(13.6,94/n)
 const size=(n:number)=>(spacing(n)-.85)/17
 const center=(i:number,n:number)=>50+(i-(n-1)/2)*spacing(n)
-export function Dice({g,spell,finish,rolling,reorder,impact}:{g:Game,impact:(force:number)=>void,reorder:(path:number[])=>void,spell:(i:number)=>void,finish:()=>void,rolling:boolean}){
- const [peek,show]=useState<number|null>(null)
+export function Dice({g,spell,finish,rolling,reorder,impact,guide}:{guide?:{target:number,inspect?:()=>void,preview:number|null},g:Game,impact:(force:number)=>void,reorder:(path:number[])=>void,spell:(i:number)=>void,finish:()=>void,rolling:boolean}){
+ const [visible,show]=useState<number|null>(null)
+ const peek=guide?guide.preview:visible
  const [moving,lift]=useState<{id:number,x:number,order:number[]}|null>(null)
  const order=moving?.order??g.path
  const hit=useRef(impact);hit.current=impact
@@ -66,7 +67,7 @@ export function Dice({g,spell,finish,rolling,reorder,impact}:{g:Game,impact:(for
   e.currentTarget.setPointerCapture(e.pointerId)
   timer.current=window.setTimeout(()=>{
    const d=drag.current
-   if(d&&!d.moved){d.moved=true;show(i)}
+   if(d&&!d.moved){d.moved=true;if(guide)guide.inspect?.();else show(i)}
   },450)
   const p=poses.current[i]
   drag.current={id:e.pointerId,i,x:e.clientX,y:e.clientY,ox:p.x,oy:p.y,moved:false}
@@ -80,6 +81,7 @@ export function Dice({g,spell,finish,rolling,reorder,impact}:{g:Game,impact:(for
   clearTimeout(timer.current)
   d.moved=true
   const index=g.path.indexOf(d.i)
+  if(guide)return
   if(index>=0){
    const n=g.path.length
    const offset=dx*100/tray.current!.clientWidth
@@ -115,14 +117,14 @@ export function Dice({g,spell,finish,rolling,reorder,impact}:{g:Game,impact:(for
   const chosen=g.path.includes(i),held=g.roll<3&&!g.done&&chosen
   const floating=moving?.id===i
   const rackX=floating?moving.x:center(order.indexOf(i),order.length)
-  return <button data-i={i} key={i} disabled={g.done||rolling}
+  return <button data-i={i} key={i} disabled={g.done||rolling||!!guide&&guide.target!==i}
    style={chosen?{'--rack-x':rackX+'%','--size':size(order.length)} as React.CSSProperties:undefined}
-   aria-label={c+' '+score(c)+' points'+(held?', locked':'')} aria-pressed={chosen} aria-description={chosen?'Drag to rearrange or tap to return to the table':'Tap to add to your word'}
-   className={'die '+(floating?'floating ':'')+(moving?'sorting ':'')+(chosen?'racked ':'')+(held?'held':chosen?'chosen':'')}
+   aria-label={c+' '+score(c)+' points'+(held?', locked':'')} aria-pressed={chosen} aria-description={guide?(guide.inspect?'Hold to see the other faces':'Add to your word'):chosen?'Drag to rearrange or tap to return to the table':'Tap to add to your word'}
+   className={'die '+(guide?.target===i&&!rolling?'guided ':'')+(floating?'floating ':'')+(moving?'sorting ':'')+(chosen?'racked ':'')+(held?'held':chosen?'chosen':'')}
    onContextMenu={e=>e.preventDefault()} onLostPointerCapture={up}
-   onKeyDown={e=>{if(e.key==='?')show(i)}} onKeyUp={()=>show(null)} onBlur={()=>show(null)}
+   onKeyDown={e=>{if(e.key==='?'){if(guide)guide.inspect?.();else show(i)}}} onKeyUp={()=>show(null)} onBlur={()=>show(null)}
    onPointerDown={e=>down(e,i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-   onClick={e=>{if(e.detail===0)spell(i)}}>
+   onClick={e=>{if(e.detail===0){if(guide?.inspect)guide.inspect();else spell(i)}}}>
    <span className="cube">
     <span className="face">{held&&<LockKeyhole/>}{c}<small>{score(c)}</small></span>
     {sides.map((r,j)=>{

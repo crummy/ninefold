@@ -1,3 +1,5 @@
+import {Tutorial,needsTutorial,markSeen} from './Tutorial'
+import {Scorecard} from './Scorecard'
 import {Results,breakdown} from './Results'
 import {points,bonuses} from './game'
 import {streakDays} from './stats'
@@ -24,6 +26,7 @@ function restore(seed:string):Game{
 let audio:AudioContext|undefined
 import {Dice} from './Dice'
 function App(){
+ const [tutorial,teach]=useState(()=>!debug&&needsTutorial())
  const [date,setDate]=useState(()=>day()),[g,set]=useState(()=>debug?roll(randomSeed()):restore(date))
  const [sound,mute]=useState(true),[error,msg]=useState(''),[warning,warn]=useState(false)
  const [panel,open]=useState(''),[draft,edit]=useState(''),[copy,status]=useState('')
@@ -52,9 +55,9 @@ function App(){
  const [rolling,animate]=useState(!g.done&&g.roll===1&&!path.length)
  const canRoll=!done&&g.roll<3
  useEffect(()=>{
-  if(seed!==date)return
+  if(tutorial||seed!==date)return
   try{localStorage.setItem(key(seed),JSON.stringify(g))}catch{warn(true)}
- },[g,date])
+ },[g,date,tutorial])
  useEffect(()=>{
   function refresh(){
    const today=day()
@@ -129,7 +132,7 @@ function App(){
  }
  const typedQu=useRef<number[]|null>(null)
  useEffect(()=>{
-  if(panel||rolling||done){typedQu.current=null;return}
+  if(tutorial||panel||rolling||done){typedQu.current=null;return}
   function keyDown(e:KeyboardEvent){
    if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return
    const target=e.target
@@ -169,6 +172,8 @@ function App(){
    else {await navigator.clipboard.writeText(text);status('Copied!')}
   }catch(e){if((e as Error).name!=='AbortError')open('Copy result')}
  }
+ if(tutorial)return <Tutorial play={play} impact={impact} exit={()=>{markSeen();teach(false)}}
+  exitLabel={seed!==date?'Back to practice':done?'View results':round||path.length||g.roll>1?'Continue game':"Play today’s game"}/>
  return <main>
  <header><div className="brand">
  <h1 style={{visibility:reward?'hidden':'visible'}}>Nine<span>fold</span></h1>
@@ -179,14 +184,7 @@ function App(){
  <div className="puzzle"><b>{seed===date?'Daily '+label:'Practice'}</b>
  <span>{done?'Final score':'Round '+(round+1)+'/3'} · {total(g)} pts</span></div>
  <button className="circle" aria-label="Menu" aria-haspopup="dialog" onClick={()=>open('How to play')}><Menu/></button></header>
- {!done&&<div className="card">{card.map((result,i)=><div key={i} className={result?.word?(reward===result?'filled won':'filled'):result?.word===''?'crossed':!result&&i===slot?'active':''}>
- <span>{result?.word&&'✓ '}{names[i]} letters</span>
- {reward===result&&reward&&<div className="burst" aria-hidden="true">{Array.from({length:26},(_,j)=>{
-  const angle=j*2.4, radius=32+(j*17)%65
-  return <i key={j} style={{'--dx':Math.cos(angle)*radius+'px','--dy':Math.sin(angle)*radius-26+'px',animationDelay:j%5*30+'ms'} as React.CSSProperties}/>
- })}</div>}
- {result?<b>{result.word?result.word+' · '+points(result):'Skipped · 0'}</b>:null}
- </div>)}</div>}
+ {!done&&<Scorecard card={card} slot={slot} reward={reward}/>}
  {error&&<div className="notice" role="alert">{error}</div>}
  {!done&&<Dice impact={impact} reorder={path=>{msg('');set({...g,path})}} key={seed} g={g} spell={spell} rolling={rolling} finish={()=>animate(false)}/>}
  {done?<><Results g={g} stats={completed?summarize(completed):null} streak={streak} badges={badges}/>
@@ -214,12 +212,15 @@ function App(){
  <div className="passes">{card.map((r,i)=>!r&&<button key={i} aria-pressed={skip===i} onClick={()=>choose(i)}>{names[i]} letters</button>)}
  <button className="submit" disabled={skip===null} onClick={()=>skip!==null&&submit(skip)}>{skip===null?'Cross out category':'Cross out '+names[skip]+' letters'}</button>
  <button onClick={()=>open('')}>Cancel</button></div></>:panel==='How to play'?<>
+ <button className="sound" onClick={()=>{open('');teach(true)}}><RefreshCw size={18}/>Replay tutorial</button>
  <p>Make three words in any order. Use <b>4 letters</b>, <b>5 letters</b> and <b>6 or more letters</b>.</p>
- <p>Tap dice or type a word. Drag letters to change their order. Use Backspace to remove the last die.</p>
+ <p>Tap dice or type a word. Tap a chosen die to return it. Drag letters to reorder them. Backspace removes the last die.</p>
+ <p>Hold a die to see its other faces. With a keyboard, focus the die and hold <b>?</b>.</p>
  <p>Tap <b>Reroll</b> to roll the unused dice. You can do this twice per round.</p>
  <p>Earn 3 extra points for 7 letters, 8 for 8 letters and 15 for 9 or more. Use all nine dice for another 5 points.</p>
  <p>Tap <b>Lock in</b> or press Enter to score your word.</p>
  <p>After the last roll, you can use <b>Skip round</b> to cross out one category for zero points.</p>
+ <p>Share your results after three rounds. A new daily game starts at local midnight.</p>
  <p>{debug?<a href="/">Back to daily</a>:<><a href="?debug">Debug mode</a> · Try new seeds without changing your daily score.</>}</p>
  <p><a style={{color:"#ffda76"}} href="/privacy.html">Privacy</a> · <a href="/notices.txt" style={{color:"#ffda76"}}>Licenses</a></p><details><summary>Dictionary and font licenses</summary><pre>{dictionary+fredoka+nunito}</pre></details></>:panel==='Choose seed'?<form onSubmit={e=>{e.preventDefault();start(draft.trim())}}><input aria-label="Seed" value={draft} maxLength={32} onChange={e=>edit(e.target.value)}/><button className="submit">Play seed</button><button type="button" onClick={()=>start(date)}>Return to daily</button></form>:<textarea readOnly value={share(g,label,streak)}/>}
  </dialog></main>

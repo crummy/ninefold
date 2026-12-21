@@ -4,6 +4,7 @@ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['-
 try{
  for(const [timezoneId,time] of [['America/Los_Angeles','2026-01-02T07:59:55Z'],['Asia/Tokyo','2026-01-01T14:59:55Z']]){
  const page=await browser.newPage({timezoneId,viewport:{width:375,height:812},hasTouch:true,reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('ninefold:tutorial:v1','seen'))
  page.setDefaultTimeout(4500)
  await page.route('http://localhost:4173/',r=>r.fulfill({path:'dist/index.html'}))
  await page.clock.install({time:new Date(time)})

@@ -4,11 +4,13 @@ Nine dice, three words and one local daily challenge. React, TypeScript, Vite an
 
 ## Playtesting
 
+The guided round appears once per browser. Choose Replay tutorial in How to play to repeat it. The tutorial uses scripted dice and stores only a completion or skip flag. Debug mode bypasses automatic onboarding.
+
 Open [debug mode](https://ninefold.malcolmcrum.com/?debug) from How to play. Each load starts a random practice game. Select New seed to start another or tap the seed to enter a specific one. Back to daily restores today’s game. Practice scores do not count toward daily stats.
 
 ## Development
 
-Use Node 24. Run `npm ci`, then `npm run dev` for practice controls. Run `npm test` for rule tests and `node audit.mjs` for the reproducible seed audit. On Linux with /usr/bin/chromium, run `node check.mjs` after building. The stats checks require a build with VITE_PRACTICE=true.
+Use Node 24. Run `npm ci`, then `npm run dev` for practice controls. Run `npm test` for rule tests and `node audit.mjs` for the reproducible seed audit. On Linux with /usr/bin/chromium, run `node check.mjs` after building. Run `node tutorial-check.mjs`, `node debug-check.mjs` and `node skip.mjs` on the production build. For keyboard.mjs, stats-check.mjs and nine-check.mjs, first run `VITE_PRACTICE=true npm run build`.
 
 ## Cloudflare Pages
 

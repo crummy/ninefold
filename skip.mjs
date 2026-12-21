@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('ninefold:tutorial:v1','seen'))
  await page.route('http://localhost:4173/',r=>r.fulfill({path:'dist/index.html'}))
  await page.goto('http://localhost:4173/')
  const skip=page.locator('.skip')
@@ -28,6 +29,11 @@ try{
   await page.locator('.passes .submit').tap()
   assert.equal(await page.locator(".reward").count(),0)
   await page.reload()
+  if(index===2){
+   await page.locator('.result').waitFor()
+   assert.equal(await page.getByText('Skipped',{exact:true}).count(),3)
+   break
+  }
   await page.locator('.crossed').first().waitFor()
   assert.equal(await page.locator('.crossed').count(),index+1)
  }

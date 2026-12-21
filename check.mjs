@@ -6,6 +6,7 @@ const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['-
 try{
 for(const mobile of [true,false]){
  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},hasTouch:mobile})
+ await page.addInitScript(()=>localStorage.setItem('ninefold:tutorial:v1','seen'))
  page.on('pageerror',console.error)
  await page.route('http://localhost:4173/',route=>route.fulfill({path:'dist/index.html'}));await page.goto('http://localhost:4173/')
  await page.waitForTimeout(2300)
