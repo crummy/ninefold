@@ -2,6 +2,10 @@
 
 Nine dice, three words and one local daily challenge. React, TypeScript, Vite and cannon-es. No application server required.
 
+## Playtesting
+
+Open [debug mode](https://ninefold.malcolmcrum.com/?debug) from How to play. Each load starts a random practice game. Select New seed to start another or tap the seed to enter a specific one. Back to daily restores today’s game. Practice scores do not count toward daily stats.
+
 ## Development
 
 Use Node 24. Run `npm ci`, then `npm run dev` for practice controls. Run `npm test` for rule tests and `node audit.mjs` for the reproducible seed audit. On Linux with /usr/bin/chromium, run `node check.mjs` after building. The stats checks require a build with VITE_PRACTICE=true.

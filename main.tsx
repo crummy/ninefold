@@ -12,7 +12,9 @@ import './style.css'
 import dictionary from 'an-array-of-english-words/license?raw'
 import fredoka from '@fontsource/fredoka/LICENSE?raw'
 import nunito from '@fontsource/nunito/LICENSE?raw'
-const dev=import.meta.env.DEV||import.meta.env.VITE_PRACTICE==='true'
+const debug=new URLSearchParams(location.search).has('debug')
+const randomSeed=()=>Math.random().toString(36).slice(2,10)
+const showSeeds=debug||import.meta.env.DEV||import.meta.env.VITE_PRACTICE==='true'
 import {day,prefix,history,summarize,awards} from './stats'
 const key=(seed:string)=>prefix+seed
 function restore(seed:string):Game{
@@ -22,7 +24,7 @@ function restore(seed:string):Game{
 let audio:AudioContext|undefined
 import {Dice} from './Dice'
 function App(){
- const [date,setDate]=useState(()=>day()),[g,set]=useState(()=>restore(date))
+ const [date,setDate]=useState(()=>day()),[g,set]=useState(()=>debug?roll(randomSeed()):restore(date))
  const [sound,mute]=useState(true),[error,msg]=useState(''),[warning,warn]=useState(false)
  const [panel,open]=useState(''),[draft,edit]=useState(''),[copy,status]=useState('')
  const [skip,choose]=useState<number|null>(null)
@@ -157,6 +159,7 @@ function App(){
  })
  function start(s:string){
   if(!s.trim())return
+  if(debug&&s===date){location.assign("/");return}
   showBadges([]);celebrate(null);animate(s!==date);set(s===date?restore(date):roll(s.trim()));msg('');status('');open('')
  }
  async function send(){
@@ -199,7 +202,7 @@ function App(){
  </div>
  </>}
  {warning&&<p>Storage unavailable. Progress may be lost.</p>}
- {dev&&<footer inert={rolling}><button onClick={()=>{edit(seed);open('Choose seed')}}>Seed · {seed}</button><button onClick={()=>start(Math.random().toString(36).slice(2,10))}><RefreshCw size={14}/> New seed</button></footer>}
+ {showSeeds&&<footer inert={rolling}><button onClick={()=>{edit(seed);open('Choose seed')}}>Seed · {seed}</button><button onClick={()=>start(randomSeed())}><RefreshCw size={14}/> New seed</button>{debug&&<a href="/">Back to daily</a>}</footer>}
  <dialog ref={dialog} onCancel={()=>open('')}><button className="close" aria-label="Close" onClick={()=>open('')}><X/></button><h2>{menu?'Menu':panel}</h2>
  {menu&&<nav className="tabs" aria-label="Game menu">{tabs.map(t=><button key={t} aria-pressed={panel===t} onClick={()=>open(t)}>{t==='Daily stats'?'Stats':t}</button>)}</nav>}
 
@@ -217,6 +220,7 @@ function App(){
  <p>Earn 3 extra points for 7 letters, 8 for 8 letters and 15 for 9 or more. Use all nine dice for another 5 points.</p>
  <p>Tap <b>Lock in</b> or press Enter to score your word.</p>
  <p>After the last roll, you can use <b>Skip round</b> to cross out one category for zero points.</p>
+ <p>{debug?<a href="/">Back to daily</a>:<><a href="?debug">Debug mode</a> · Try new seeds without changing your daily score.</>}</p>
  <p><a style={{color:"#ffda76"}} href="/privacy.html">Privacy</a> · <a href="/notices.txt" style={{color:"#ffda76"}}>Licenses</a></p><details><summary>Dictionary and font licenses</summary><pre>{dictionary+fredoka+nunito}</pre></details></>:panel==='Choose seed'?<form onSubmit={e=>{e.preventDefault();start(draft.trim())}}><input aria-label="Seed" value={draft} maxLength={32} onChange={e=>edit(e.target.value)}/><button className="submit">Play seed</button><button type="button" onClick={()=>start(date)}>Return to daily</button></form>:<textarea readOnly value={share(g,label,streak)}/>}
  </dialog></main>
 }

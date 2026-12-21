@@ -30,6 +30,7 @@ i{width:10px;height:10px;border-radius:50%;background:#ffffff30}
 .gold:disabled{opacity:.5}
 em{background:#813d001c;border-radius:20px;padding:3px 10px;font:900 14px Nunito}
 footer{margin:16px 4px 0;font-size:13px}
+footer a,dialog a{color:#ffda76}
 footer button{min-height:28px;overflow-wrap:anywhere}
 .result{text-align:center;margin-top:20px;padding:14px;font-size:24px;overflow-wrap:anywhere}
 .result div{font-size:15px}
