@@ -1,0 +1,38 @@
+import {chromium} from 'playwright-core'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+try{
+ const page=await browser.newPage({reducedMotion:'reduce'})
+ page.setDefaultTimeout(4000)
+ await page.route('http://localhost:4173/',r=>r.fulfill({path:'dist/index.html'}))
+ await page.goto('http://localhost:4173/')
+ await page.locator('.scatter[aria-busy=false]').waitFor()
+ await page.evaluate(()=>{
+ const k=Object.keys(localStorage).find(k=>k.startsWith('bogzee:open:'))
+ const g=JSON.parse(localStorage[k])
+ g.board=['Qu','E','U','N','E','S','A','S','T']
+ g.dice=g.board.map(c=>[c,...['F','G','H','I','J']])
+ localStorage[k]=JSON.stringify(g)
+ })
+ await page.reload()
+ await page.locator('.scatter[aria-busy=false]').waitFor()
+ const rack=()=>page.locator('.rack').textContent()
+ await page.keyboard.type('sSS')
+ assert.equal(await rack(),'SS')
+ await page.keyboard.press('Backspace')
+ assert.equal(await rack(),'S')
+ await page.keyboard.press('Escape')
+ assert.equal(await rack(),'')
+ await page.getByText(/^Seed ·/).click()
+ await page.getByLabel('Seed',{exact:true}).fill('')
+ await page.keyboard.type('queen')
+ assert.equal(await rack(),'')
+ await page.getByLabel('Close',{exact:true}).click()
+ await page.keyboard.type('Queen')
+ assert.equal(await rack(),'QUEEN')
+ assert.equal(await page.locator('.racked').count(),4)
+ await page.keyboard.press('Enter')
+ await page.locator('.filled').waitFor()
+ assert.match(await page.locator('.filled').innerText(),/QUEEN/)
+ console.log('Keyboard checks passed')
+}finally{await browser.close()}
