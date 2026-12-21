@@ -222,3 +222,13 @@ function App(){
 }
 createRoot(document.getElementById('root')!).render(<App/>)
 if(import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{})
+
+// One anonymous event per online load. Analytics must never block play.
+if (import.meta.env.PROD && location.hostname === 'ninefold.malcolmcrum.com'
+    && navigator.onLine && navigator.doNotTrack !== '1'
+    && !('globalPrivacyControl' in navigator && navigator.globalPrivacyControl)) {
+  void fetch('/visit', {
+    method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
+    cache: 'no-store', redirect: 'error'
+  }).catch(() => {})
+}

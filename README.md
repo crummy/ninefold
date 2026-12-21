@@ -15,3 +15,6 @@ Use main as the production branch, `npm run build` as the command and `dist` as 
 Every throw generates nine seeded candidates before held positions are applied. Holding dice can reduce available words. The physics engine controls motion independently of the seeded outcome. For 3,000 dates beginning 2026-01-01, the audit found a solution for all three categories on 27,000 unrestricted rolls. Across 18,000 paired rerolls, no unheld letter changed due to the holds. In 1,653 of the two-die holds no 6+ word remained.
 
 The pinned MIT-licensed an-array-of-english-words package derives from Letterpress. Of 274,937 entries, 156,294 fit the character and dice constraints. It includes uncommon words, inflections and potentially offensive vocabulary. Players enter words themselves. No word list is displayed as suggestions. See public/notices.txt for distribution notices.
+
+## Traffic
+Cloudflare Pages builds the site from this repository. The only Pages Function is POST /visit. Its invocation count in Pages Metrics approximates online page loads on the custom domain. No database or analytics keys are required. Counts include refreshes and can include bots, and exclude offline play and visitors who opt out. They do not measure unique players. Static-only exports omit the function.
