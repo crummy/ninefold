@@ -213,3 +213,5 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 }
 .lesson .card>div:not(.filled,.active){border-color:#ffffff55}
 .lesson[data-intro=true] .card>div{border-color:#ffda76;color:#ffda76}
+
+.lesson .card b{font-size:min(4cqw,13px)}

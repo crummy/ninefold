@@ -213,7 +213,7 @@ function App(){
  <button className="submit" disabled={skip===null} onClick={()=>skip!==null&&submit(skip)}>{skip===null?'Cross out category':'Cross out '+names[skip]+' letters'}</button>
  <button onClick={()=>open('')}>Cancel</button></div></>:panel==='How to play'?<>
  <button className="sound" onClick={()=>{open('');teach(true)}}><RefreshCw size={18}/>Replay tutorial</button>
- <p>Make three words in any order. Use <b>4 letters</b>, <b>5 letters</b> and <b>6 or more letters</b>.</p>
+ <p>Play three rounds. Lock in one word per round. Fill each slot once, in any order. Use <b>4 letters</b>, <b>5 letters</b> and <b>6 or more letters</b>. Your three scores add up.</p>
  <p>Tap dice or type a word. Tap a chosen die to return it. Drag letters to reorder them. Backspace removes the last die.</p>
  <p>Hold a die to see its other faces. With a keyboard, focus the die and hold <b>?</b>.</p>
  <p>Tap <b>Reroll</b> to roll the unused dice. You can do this twice per round.</p>

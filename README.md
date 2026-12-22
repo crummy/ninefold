@@ -4,7 +4,7 @@ Nine dice, three words and one local daily challenge. React, TypeScript, Vite an
 
 ## Playtesting
 
-The guided round appears once per browser. Choose Replay tutorial in How to play to repeat it. The tutorial uses scripted dice and stores only a completion or skip flag. Debug mode bypasses automatic onboarding.
+The three-round tutorial appears once per browser. Choose Replay tutorial in How to play to repeat it. The tutorial uses scripted dice and stores only a completion or skip flag. Debug mode bypasses automatic onboarding.
 
 Open [debug mode](https://ninefold.malcolmcrum.com/?debug) from How to play. Each load starts a random practice game. Select New seed to start another or tap the seed to enter a specific one. Back to daily restores today’s game. Practice scores do not count toward daily stats.
 
