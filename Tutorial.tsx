@@ -21,7 +21,7 @@ const initial:Game={seed:'tutorial',dice,board:[...boards[0]],path:[],roll:1,res
 function instruction(word:string,action:string){
  switch(action){
   case 'inspect':return <>Hold <b>X</b> to see its other faces.</>
-  case 'reroll':return word==='PLAN'?<>Keep <b>PLAN</b>. Reroll the other dice.</>:<>One reroll left. Try for a longer word.</>
+  case 'reroll':return word==='PLAN'?<>Keep <b>PLAN</b>. Reroll the other dice.</>:<>You could lock in <b>PLANE</b> now. Use your last reroll to try for a longer word.</>
   case 'E':return <>Add <b>E</b> to make PLANE.</>
   case 'T':return <>Add <b>T</b> to make PLANET.</>
   case 'S':return <>Add <b>S</b> for a length bonus.</>
