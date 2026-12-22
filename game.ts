@@ -9,15 +9,20 @@ export function extend(path:number[],i:number){
 }
 export const targets=[4,5,6]
 export const fits=(word:string,r:number)=>r===2?word.length>=6:word.length===targets[r]
-const signatures=new Set<string>()
-for(const w of words)if(w.length>=4&&w.length<=10&&!/q(?!u)/.test(w)){
- signatures.add([...w.replaceAll('qu','q')].sort().join(''))
+// One representative per set of tiles. Qu occupies one die but counts as two letters.
+const signatures=new Map<string,string>()
+for(const w of words)if(w.length>=4&&!/q(?!u)/.test(w)){
+ const tiles=w.replaceAll('qu','q')
+ if(tiles.length>9)continue
+ const key=[...tiles].sort().join('')
+ if(!signatures.has(key))signatures.set(key,w)
 }
 export function playable(board:string[],r:number){
  const letters=board.map(c=>c[0].toLowerCase()).sort()
  function search(i:number,s:string,n:number):boolean{
   if(n===targets[r]||(r===2&&n>6)){
-   if(signatures.has(s))return true
+   // Preserve the original seeded roll selection, including its ten-letter limit.
+   if(n<=10&&signatures.has(s))return true
    if(r!==2)return false
   }
   if(n>targets[r]&&r!==2)return false
@@ -31,7 +36,8 @@ export function playable(board:string[],r:number){
 }
 const ready=(board:string[])=>targets.every((_,i)=>playable(board,i))
 export type Result={lengthBonus?:number,ninefold?:number,category:number,word:string,roll:number}
-export type Game={seed:string,roll:number,board:string[],dice:string[][],path:number[],results:Result[],done:boolean}
+export type Game={seed:string,roll:number,board:string[],previousBoards?:string[],dice:string[][],path:number[],results:Result[],done:boolean}
+const boardKey=(board:string[])=>board.map(c=>c[0]).join('')
 function random(seed:string){
  let state=2166136261
  for(const c of seed)state=Math.imul(state^c.charCodeAt(0),16777619)
@@ -65,7 +71,9 @@ export function roll(seed:string,g?:Game):Game{
   const candidate=g.dice.map(faces=>faces[pick(6)])
   if(ready(candidate)||k===127){
    const board=candidate.map((face,i)=>g.path.includes(i)?g.board[i]:face)
-   return {...g,board,roll:g.roll+1}
+   // Save the board being replaced, including the actual faces kept by the player.
+   const previousBoards=[...(g.previousBoards??[]),boardKey(g.board)]
+   return {...g,board,previousBoards,roll:g.roll+1}
   }
  }
  return {...g,roll:g.roll+1}
@@ -87,6 +95,35 @@ export function points(r:Pick<Result,'word'|'lengthBonus'|'ninefold'>){
  return score(r.word)+(r.lengthBonus??0)+(r.ninefold??0)
 }
 export const total=(g:Game)=>g.results.reduce((sum,r)=>sum+points(r),0)
+type Longest={word:string,round:number,roll:number,found:boolean,partial:boolean}
+export function longestWord(g:Game):Longest|undefined{
+ if(!g.done)return
+ const boards=[...(g.previousBoards??[]),boardKey(g.board)]
+ // Old saves only contain the last board. Align recorded rolls from the end.
+ const missing=g.results.reduce((sum,r)=>sum+r.roll,0)-boards.length
+ let index=-missing
+ let best:Longest|undefined
+ for(const [round,result] of g.results.entries()){
+  for(let roll=1;roll<=result.roll;roll++){
+   const board=boards[index++]
+   if(!board)continue
+   const tiles=[...board.toLowerCase()].sort()
+   // At most 511 nonempty subsets per board. Never mix tiles across rolls.
+   for(let mask=1;mask<1<<tiles.length;mask++){
+    let key=''
+    for(let i=0;i<tiles.length;i++)if(mask&(1<<i))key+=tiles[i]
+    const candidate=signatures.get(key)
+    if(!candidate||candidate.length<=(best?.word.length??0))continue
+    best={word:candidate.toUpperCase(),round:round+1,roll,found:false,partial:missing>0}
+   }
+  }
+  // Prefer the player's own word on a tie, including alternate anagrams.
+  if(result.word&&result.word.length>=(best?.word.length??0)){
+   best={word:result.word,round:round+1,roll:result.roll,found:true,partial:missing>0}
+  }
+ }
+ return best
+}
 export function share(g:Game,label:string,streak=0){
  const rows=[...g.results].sort((a,b)=>a.category-b.category).map(r=>{
   const squares=r.word?'🟩'.repeat(r.roll)+'⬜'.repeat(3-r.roll):'❌⬜⬜'

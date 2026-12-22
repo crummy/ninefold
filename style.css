@@ -215,3 +215,8 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .lesson[data-intro=true] .card>div{border-color:#ffda76;color:#ffda76}
 
 .lesson .card b{font-size:min(4cqw,13px)}
+
+.longest{margin:6px 0 12px;padding:10px 4px;background:#ffffff09;border:1px solid #ffffff18;border-radius:14px;font-size:14px}
+.longest span{display:inline-block;margin-left:8px;color:#92f5c8;font-size:13px}
+.longest b{display:block;color:#ffda76;font:700 min(7cqw,28px) Fredoka;letter-spacing:.04em;margin:2px 0}
+.longest small{display:block;color:#bfdfda;font-size:13px}

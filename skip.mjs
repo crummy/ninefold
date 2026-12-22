@@ -31,6 +31,8 @@ try{
   await page.reload()
   if(index===2){
    await page.locator('.result').waitFor()
+   await page.getByText('Longest possible word',{exact:true}).waitFor()
+   await page.screenshot({path:'/tmp/longest.png'})
    assert.equal(await page.getByText('Skipped',{exact:true}).count(),3)
    break
   }

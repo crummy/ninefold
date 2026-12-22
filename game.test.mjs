@@ -6,7 +6,7 @@ registerHooks({load(url,ctx,next){
  if(!url.endsWith("?raw"))return next(url,ctx)
  return {format:"module",shortCircuit:true,source:"export default "+JSON.stringify(readFileSync(new URL(url),"utf8"))}
 }})
-const {advance,total,bonuses,points,fits,roll,extend,valid,playable,score,share}=await import("./game.ts")
+const {longestWord,advance,total,bonuses,points,fits,roll,extend,valid,playable,score,share}=await import("./game.ts")
 test('any order, remove and reinsert',()=>{
  assert.deepEqual(extend([8,0],6),[8,0,6])
  assert.deepEqual(extend([8,0,6],0),[8,6])
@@ -98,4 +98,47 @@ test('length vs dice count and legacy scores',()=>{
  assert.equal(total(g),score('ADVENTURE')+20)
  assert.ok(share(g,'Daily',3).includes('🔥 3 days'))
  assert.ok(!share(g,'Daily',3).includes('ADVENTURE'))
+})
+test('longest reveal uses actual boards across rerolls and skipped categories',()=>{
+ let g=roll('reveal')
+ const seen=[]
+ for(const category of [2,0,1]){
+  for(let i=1;i<=3;i++){
+   seen.push(g.board.map(c=>c[0]).join(''))
+   assert.equal(longestWord(g),undefined)
+   if(i<3)g=roll(g.seed,{...g,path:[1,3]})
+  }
+  g=advance(g,category)
+ }
+ assert.deepEqual(g.previousBoards,seen.slice(0,-1))
+ const best=longestWord(g)
+ assert.deepEqual(longestWord(JSON.parse(JSON.stringify(g))),best)
+ assert.ok(valid(best.word)&&best.word.length>=6&&!best.partial)
+ const tiles=[...seen[(best.round-1)*3+best.roll-1]]
+ for(const c of best.word.replaceAll('QU','Q')){
+  assert.ok(tiles.includes(c))
+  tiles.splice(tiles.indexOf(c),1)
+ }
+ assert.ok(!share(g,'Daily').includes(best.word))
+})
+test('counts Qu as two letters, respects duplicates and never combines rolls',()=>{
+ const results=[2,1,0].map(category=>({category,word:'',roll:3}))
+ const board=[...'ZZZZZZZZZ']
+ const g={...roll('test'),board,done:true,results,previousBoards:Array(8).fill(board.join(''))}
+ g.previousBoards[1]='ADVENTURE'
+ g.previousBoards[4]='QESTIONSZ'
+ assert.equal(longestWord(g).word.length,9)
+ g.previousBoards[4]='QINQENNIA'
+ assert.deepEqual(longestWord(g),{word:'QUINQUENNIA',round:2,roll:2,found:false,partial:false})
+ g.previousBoards[4]='QINQENZZZ'
+ assert.equal(longestWord(g).round,1)
+ g.previousBoards[1]='ADVENZZZZ'
+ g.previousBoards[2]='TUREZZZZZ'
+ assert.ok((longestWord(g)?.word.length??0)<9)
+})
+test('ties credit the player and legacy saves label incomplete coverage',()=>{
+ const g={...roll('test'),done:true,results:['STOP','EARTH','PLANETS'].map((word,category)=>({category,word,roll:1})),
+  previousBoards:['STOPZZZZZ','EARTHZZZZ'],board:[...'PLANETSJJ']}
+ assert.deepEqual(longestWord(g),{word:'PLANETS',round:3,roll:1,found:true,partial:false})
+ assert.deepEqual(longestWord({...g,previousBoards:undefined}),{...longestWord(g),partial:true})
 })
