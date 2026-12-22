@@ -61,12 +61,25 @@ textarea{height:270px}
 .card>div{background:#032b3080;border:1px solid #ffffff25;border-radius:12px;padding:5px 1px;display:grid;align-content:center;overflow-wrap:anywhere}
 .card .active{color:#ffdc85;border-color:#ffcf59;background:#ffcf5914}
 .card b{color:#fff6dd;font-size:13px}
-.peek{position:absolute;left:5%;width:90%;background:#032c32fa;border:1px solid #73c4ae;border-radius:16px;z-index:100;text-align:center;pointer-events:none;padding:10px;box-shadow:0 6px 16px #001a1c99}
-.peek div{display:flex;justify-content:center;gap:2cqw;margin-top:8px}
-.peek span{position:relative;width:13cqw;height:13cqw;display:grid;place-items:center;background:#fff5dc;color:#15393c;border-radius:2cqw;font:900 6cqw Nunito;box-shadow:0 3px #d6b586}
-.peek small{position:absolute;right:.8cqw;bottom:.3cqw;font-size:2.8cqw}
+.scatter .die.inspecting{z-index:100!important;opacity:1!important;scale:1}
+.scatter:has(.inspecting) .die:not(.inspecting){opacity:.5}
+.peek{position:absolute;inset:0;transform:var(--spin);pointer-events:none;filter:drop-shadow(0 1cqw 1cqw #001b1f66)}
+.racked .peek{transform:none}
+.peek span{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#f4f2d9,#dedfc8);border:.55cqw solid #103638;border-radius:1cqw;box-shadow:inset 0 .5cqw #ffffff90,inset 0 -.6cqw #bcc3ab;padding-bottom:.7cqw;font-size:7.6cqw}
+.peek span:nth-child(1){translate:100% 0}
+.peek span:nth-child(2){translate:-100% 0}
+.peek span:nth-child(3){translate:0 -100%}
+.peek span:nth-child(4){translate:0 100%}
+.peek span:nth-child(5){translate:0 200%}
+.peek.upward span:nth-child(5){translate:0 -200%}
+.die .peek small{font-size:3.2cqw;right:1.1cqw;bottom:1.1cqw}
+@media(prefers-reduced-motion:no-preference){
+ .peek span{animation:unfold .15s ease-out backwards}
+ .peek span:nth-child(5){animation-delay:.065s}
+ @keyframes unfold{from{opacity:0;clip-path:inset(30%)}to{opacity:1;clip-path:inset(0)}}
+}
 @media(max-height:820px){main{width:min(92vw,max(315px,100svh - 374px))}section{margin:11px 2px;font-size:14px}footer{margin-top:8px}}
-.peek div{margin-top:0}.passes{display:grid;gap:10px}
+.passes{display:grid;gap:10px}
 .skip,.passes button[aria-pressed]{border:1px solid #82bcb6;border-radius:14px;min-height:48px;padding:0 22px}
 .skip:disabled{opacity:.5}
 .passes button[aria-pressed=true]{background:#ffcf59;color:#15393c;text-decoration:line-through}

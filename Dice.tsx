@@ -62,6 +62,27 @@ export function Dice({g,spell,finish,rolling,reorder,impact,guide}:{guide?:{targ
    el.animate([{transform:'translate('+((oldX-x)*width/scale)+'px,'+((oldY-y)*width/scale)+'px) scale('+((from<0?1:size(before.length))/scale)+')'},{transform:'none'}],{duration:235,easing:'ease-out'})
   })
  },[g.path,rolling])
+ // Keep the net aligned with the actual die, including its tilt and tray scale.
+ useLayoutEffect(()=>{
+  if(peek===null)return
+  const die=elements()[peek]
+  const trayEl=tray.current!
+  function fit(){
+   die.style.removeProperty('translate')
+   const bounds=trayEl.getBoundingClientRect()
+   const sides=Array.from(die.querySelectorAll('.peek span'),face=>face.getBoundingClientRect())
+   const shift=(lo:number,hi:number,start:number,end:number)=>Math.max(start-lo,Math.min(0,end-hi))
+   const dx=shift(Math.min(...sides.map(r=>r.left)),Math.max(...sides.map(r=>r.right)),
+    Math.max(6,bounds.left-6),Math.min(window.innerWidth-6,bounds.right+6))
+   const dy=shift(Math.min(...sides.map(r=>r.top)),Math.max(...sides.map(r=>r.bottom)),
+    Math.max(6,bounds.top),Math.min(window.innerHeight-6,bounds.bottom+(die.classList.contains('racked')?bounds.width*.18+11:0)))
+   die.style.translate=`calc(-50% + ${dx}px) calc(-50% + ${dy}px)`
+  }
+  fit()
+  const observer=new ResizeObserver(fit)
+  observer.observe(trayEl)
+  return ()=>{observer.disconnect();die.style.removeProperty('translate')}
+ },[peek,g.path])
  function down(e:PointerEvent<HTMLButtonElement>,i:number){
   if(drag.current||e.button!==0||rolling)return
   e.currentTarget.setPointerCapture(e.pointerId)
@@ -120,11 +141,14 @@ export function Dice({g,spell,finish,rolling,reorder,impact,guide}:{guide?:{targ
   return <button data-i={i} key={i} disabled={g.done||rolling||!!guide&&guide.target!==i}
    style={chosen?{'--rack-x':rackX+'%','--size':size(order.length)} as React.CSSProperties:undefined}
    aria-label={c+' '+score(c)+' points'+(held?', locked':'')} aria-pressed={chosen} aria-description={guide?(guide.inspect?'Hold to see the other faces':'Add to your word'):chosen?'Drag to rearrange or tap to return to the table':'Tap to add to your word'}
-   className={'die '+(guide?.target===i&&!rolling?'guided ':'')+(floating?'floating ':'')+(moving?'sorting ':'')+(chosen?'racked ':'')+(held?'held':chosen?'chosen':'')}
+   className={'die '+(peek===i?'inspecting ':'')+(guide?.target===i&&!rolling?'guided ':'')+(floating?'floating ':'')+(moving?'sorting ':'')+(chosen?'racked ':'')+(held?'held':chosen?'chosen':'')}
    onContextMenu={e=>e.preventDefault()} onLostPointerCapture={up}
    onKeyDown={e=>{if(e.key==='?'){if(guide)guide.inspect?.();else show(i)}}} onKeyUp={()=>show(null)} onBlur={()=>show(null)}
    onPointerDown={e=>down(e,i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
    onClick={e=>{if(e.detail===0){if(guide?.inspect)guide.inspect();else spell(i)}}}>
+   {peek===i&&<span className={'peek'+(chosen||poses.current[i].y>45?' upward':'')} role="status">
+    {g.dice[i].filter(face=>face!==c).map(face=><span key={face}>{face}<small>{score(face)}</small></span>)}
+   </span>}
    <span className="cube">
     <span className="face">{held&&<LockKeyhole/>}{c}<small>{score(c)}</small></span>
     {sides.map((r,j)=>{
@@ -134,8 +158,6 @@ export function Dice({g,spell,finish,rolling,reorder,impact,guide}:{guide?:{targ
    </span>
   </button>
  })}
- {peek!==null&&<div className="peek" role="status" style={poses.current[peek].y<41?{bottom:0}:{top:0}}>
- <div>{g.dice[peek].filter(c=>c!==g.board[peek]).map(c=><span key={c}>{c}<small>{score(c)}</small></span>)}</div>
- </div>}
+
  </div>
 }
