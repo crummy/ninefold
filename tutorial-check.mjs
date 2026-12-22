@@ -35,7 +35,12 @@ try{
     else await page.keyboard.press(c)
    }
   }
-  await spell('PLAN')
+  await spell('P')
+  await page.getByText('P is worth 3 points').waitFor()
+  await page.waitForTimeout(300)
+  await page.screenshot({path:'/tmp/points-'+mobile+'.png'})
+  await spell('LAN')
+  await page.getByText('3 + 1 + 1 + 1 = 6 points').waitFor()
   assert.match(await page.locator('.card .active').innerText(),/^4/)
   if(mobile){
    await die('X').tap()
@@ -71,6 +76,7 @@ try{
   if(mobile)await page.getByText('Lock in · 12').tap()
   else await page.keyboard.press('Enter')
   await page.getByText('PLANETS · 12').waitFor()
+  assert.match(await page.locator('.lesson-end').innerText(),/all nine dice in one word/)
   assert.deepEqual(await daily(),[])
   await page.getByText('Play today’s game').click()
   await ready()

@@ -217,7 +217,8 @@ function App(){
  <p>Tap dice or type a word. Tap a chosen die to return it. Drag letters to reorder them. Backspace removes the last die.</p>
  <p>Hold a die to see its other faces. With a keyboard, focus the die and hold <b>?</b>.</p>
  <p>Tap <b>Reroll</b> to roll the unused dice. You can do this twice per round.</p>
- <p>Earn 3 extra points for 7 letters, 8 for 8 letters and 15 for 9 or more. Use all nine dice for another 5 points.</p>
+ <p>The small number on each die shows its points. Add the points on the dice in your word.</p>
+ <p>Earn 3 extra points for 7 letters, 8 for 8 letters and 15 for 9 or more. Use all nine dice <b>in one word</b> for another 5 points.</p>
  <p>Tap <b>Lock in</b> or press Enter to score your word.</p>
  <p>After the last roll, you can use <b>Skip round</b> to cross out one category for zero points.</p>
  <p>Share your results after three rounds. A new daily game starts at local midnight.</p>

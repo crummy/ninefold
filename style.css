@@ -19,6 +19,7 @@ i{width:10px;height:10px;border-radius:50%;background:#ffffff30}
 .lit{background:currentColor}
 .die small,.die svg{position:absolute;right:1.35cqw;bottom:2cqw;font:900 3cqw/1 Nunito;color:#546361}
 .die svg{left:1.6cqw;top:1.6cqw;color:inherit;width:3cqw;height:3cqw}
+.die .face small{color:#294641;font-size:3.4cqw}
 .entry,.result{background:#042a2edb;border:1px solid #448080;padding:7px 7px 7px 16px;border-radius:17px;min-height:62px}
 .entry div{flex:1;min-width:0;overflow-wrap:anywhere;color:#97bbb7}
 .entry b{color:white;font-size:20px}
@@ -91,7 +92,7 @@ textarea{height:270px}
 .racked .cube{transform:none}
 .racked .side{display:none}
 .racked .face{border-radius:2.6cqw}
-.racked small{font-size:4.2cqw;right:1cqw;bottom:1.4cqw}
+.die.racked .face small{font-size:4.2cqw;right:1cqw;bottom:1.4cqw}
 .racked .face svg{width:3.5cqw;height:3.5cqw;left:1cqw;top:1cqw}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 header{position:relative}
@@ -194,6 +195,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .lesson .actions button:disabled{opacity:.58}
 .guided .face:not(.side),.lesson .actions button:enabled{outline:3px solid #ffd052;outline-offset:2px}
 .lesson .peek span:nth-child(1){background:#ffdc85}
+.lesson[data-scoring=true] .racked .face small{background:#063e37;color:#fff6dd;padding:.45cqw;border-radius:50%;min-width:5cqw}
 .lesson .bonus{color:#ffdc85;min-height:19px}
 .lesson-end{padding:18px 6cqw;margin-top:18px}
 .lesson-end h2{font:700 36px Fredoka;margin:8px 0}

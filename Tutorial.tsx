@@ -3,7 +3,7 @@ import {Dices} from 'lucide-react'
 import {Dice} from './Dice'
 import {Scorecard} from './Scorecard'
 import {breakdown} from './Results'
-import {bonuses,current,fits,points,targets,type Game,type Result} from './game'
+import {bonuses,current,fits,points,score,targets,type Game,type Result} from './game'
 
 const seenKey='ninefold:tutorial:v1'
 export function needsTutorial(){
@@ -75,7 +75,7 @@ export function Tutorial({play,impact,exit,exitLabel}:Props){
   window.addEventListener('keydown',key)
   return ()=>window.removeEventListener('keydown',key)
  })
- return <main className="lesson" data-intro={word.length===0}>
+ return <main className="lesson" data-intro={word.length===0} data-scoring={word.length>0&&word.length<4}>
   <header><div className="brand"><h1>Nine<span>fold</span></h1></div>
    <div className="puzzle"><b>Tutorial</b></div>
    {!result&&<button className="leave" onClick={exit}>Skip tutorial</button>}
@@ -86,12 +86,13 @@ export function Tutorial({play,impact,exit,exitLabel}:Props){
    <b>{breakdown(result)} = {points(result)} points</b>
    <p>Fill all three categories. Your scores add up.</p>
    <p>After two rerolls, you can skip a category for zero points.</p>
-   <p>Use all nine dice for 5 extra points.</p>
+   <p>Use all nine dice <b>in one word</b> for 5 extra points.</p>
    <button autoFocus className="gold" onClick={exit}>{exitLabel}</button>
   </div>:<>
    <div className="lesson-tip" role="status" aria-atomic="true">
     {rolling?'Rolling…':<>
-     {word.length<4&&<span>Make three words in any order.</span>}
+     {!word&&<span>Make three words in any order.</span>}
+     {word.length>0&&word.length<4&&<span>The small number on each die shows its points.</span>}
      <div>{instruction(word,action)}</div>
      {action==='inspect'&&<button onClick={()=>inspect(true)}>Show faces</button>}
     </>}
@@ -100,7 +101,10 @@ export function Tutorial({play,impact,exit,exitLabel}:Props){
     guide={{target,inspect:action==='inspect'?()=>inspect(true):undefined,preview:inspected&&g.roll===1?g.board.indexOf('X'):null}}/>
    <div className="entry">
     <div className="rack"><span className="sr">{word}</span></div>
-    <span className="bonus">{preview.lengthBonus>0?breakdown(preview):null}</span>
+    <span className="bonus" aria-live="polite">
+     {preview.lengthBonus>0?breakdown(preview):word.length===1?`${word} is worth ${score(word)} points`:
+      word.length>1&&word.length<=4?`${Array.from(word,score).join(' + ')} = ${score(word)} points`:null}
+    </span>
     <div className="actions">
      {g.roll<3?<button className="reroll" disabled={rolling||action!=='reroll'} onClick={reroll}>
       <Dices size={18}/>Reroll<span className="pips"><i/><i className={g.roll===2?'spent':''}/></span>
