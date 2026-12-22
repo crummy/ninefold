@@ -193,7 +193,7 @@ function App(){
  <div className="rack">{word?<span className="sr">{word}</span>:null}</div>
  {preview.lengthBonus>0&&!card[2]&&<span className={'bonus '+(preview.ninefold?'all':'')}>{breakdown(preview)}</span>}
  <div className="actions">
- {canRoll&&<button aria-label={'Reroll, '+(3-g.roll)+' remaining'} className="gold"  disabled={rolling||path.length===9} onClick={()=>{msg('');play(250);animate(true);set(roll(seed,g))}}><Dices size={18}/> Reroll <span className="pips" aria-hidden="true"><i/><i className={g.roll===2?'spent':''}/></span></button>}
+ {canRoll&&<button aria-label={'Reroll, '+(3-g.roll)+' remaining'} className="reroll"  disabled={rolling||path.length===9} onClick={()=>{msg('');play(250);animate(true);set(roll(seed,g))}}><Dices size={18}/> Reroll <span className="pips" aria-hidden="true"><i/><i className={g.roll===2?'spent':''}/></span></button>}
  {!canRoll&&<button className="skip" disabled={rolling} onClick={()=>{choose(null);open('Skip round?')}}>Skip round</button>}
  {word&&<button aria-label="Clear" onClick={()=>{msg('');set({...g,path:[]})}}><X size={19}/></button>}
  <button className="submit" disabled={rolling||!word} onClick={()=>submit()}>{slot>=0&&!card[slot]?'Lock in · '+points(preview):'Submit'}</button></div>

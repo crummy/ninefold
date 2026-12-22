@@ -102,7 +102,7 @@ export function Tutorial({play,impact,exit,exitLabel}:Props){
     <div className="rack"><span className="sr">{word}</span></div>
     <span className="bonus">{preview.lengthBonus>0?breakdown(preview):null}</span>
     <div className="actions">
-     {g.roll<3?<button className="gold" disabled={rolling||action!=='reroll'} onClick={reroll}>
+     {g.roll<3?<button className="reroll" disabled={rolling||action!=='reroll'} onClick={reroll}>
       <Dices size={18}/>Reroll<span className="pips"><i/><i className={g.roll===2?'spent':''}/></span>
      </button>:<button className="skip" disabled>Skip round</button>}
      <button className="submit" disabled={action!=='lock'} onClick={lock}>

@@ -24,10 +24,11 @@ i{width:10px;height:10px;border-radius:50%;background:#ffffff30}
 .entry b{color:white;font-size:20px}
 .entry strong{color:#89eac6;font-size:14px}
 .entry small{display:block;color:#ffb89c}
-.submit{background:#76edb5;color:#063e37;padding:11px 16px;border-radius:12px;font-weight:900}
+.reroll,.submit{background:#76edb5;color:#063e37;padding:11px 16px;border-radius:12px;font-weight:900}
 .submit:disabled{background:#31635f;color:#b2d2c8}
-.gold{width:100%;background:linear-gradient(#ffd976,#ffc043);color:#303629;border-radius:17px;box-shadow:0 4px #ce8526,0 7px 10px #00262699,inset 0 2px #ffe598;margin:13px 0 6px;height:55px;font-weight:900;font-size:21px;gap:10px}
-.gold:disabled{opacity:.5}
+.gold,.actions .submit:enabled{background:linear-gradient(#ffd976,#ffc043);color:#303629;box-shadow:0 4px #ce8526,0 7px 10px #00262699,inset 0 2px #ffe598}
+.gold{width:100%;border-radius:17px;margin:13px 0 6px;height:55px;font-weight:900;font-size:21px;gap:10px}
+.reroll:disabled{opacity:.5}
 em{background:#813d001c;border-radius:20px;padding:3px 10px;font:900 14px Nunito}
 footer{margin:16px 4px 0;font-size:13px}
 footer a,dialog a{color:#ffda76}
@@ -111,7 +112,7 @@ header{position:relative}
 @keyframes spray{0%{opacity:0}12%{opacity:1}55%{transform:translate(var(--dx),var(--dy)) rotate(290deg)}100%{transform:translate(var(--dx),calc(var(--dy) + 45px)) rotate(480deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.reward,.card .won{animation:none}.burst{display:none}}
 .entry .actions{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:5px;flex:0 0 100%;margin:3px 0}
-.actions .gold,.actions .skip,.actions .submit{margin:0;width:100%;height:46px;min-height:0;padding:0 3px;border-radius:12px;font-size:clamp(14px,4.4cqw,18px);gap:6px;white-space:nowrap}
+.actions .reroll,.actions .skip,.actions .submit{margin:0;width:100%;height:46px;min-height:0;padding:0 3px;border-radius:12px;font-size:clamp(14px,4.4cqw,18px);gap:6px;white-space:nowrap}
 .actions .submit{grid-column:3}
 .actions button[aria-label=Clear]{width:44px;height:44px;color:#c5e3dd}
 .notice{position:absolute;left:50%;transform:translate(-50%,-4px);padding:5px 12px;border-radius:14px;background:#562e27;color:#ffe1bf;z-index:80;pointer-events:none}
@@ -158,7 +159,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .entry{box-shadow:inset 0 4px 10px #001b1d88,0 2px 1px #86cdbc44;background:#073435;border-color:#001f23}
 .entry .rack{background:#042629;border-radius:10px;box-shadow:inset 0 4px 10px #001516aa,0 1px #377169}
 .pips{display:flex;gap:4px}
-.pips i{background:#373829;width:8px;height:8px;border:1.5px solid #373829}
+.pips i{background:currentColor;width:8px;height:8px;border:1.5px solid currentColor}
 .pips .spent{background:transparent}
 .bonus{width:100%;text-align:center;color:#ffda76;font-size:14px}
 .bonus.all{background:#ffcf59;color:#243a32;border-radius:8px;padding:3px 0}
@@ -178,7 +179,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .result .countdown{margin-top:12px;color:#b9d9d3;font-size:14px}
 .countdown b{font-variant-numeric:tabular-nums;color:#fff6dd}
 .awards{margin-bottom:14px}
-@media(max-width:360px){.actions .gold svg{display:none}.entry .actions{gap:3px}.bonus{font-size:12px}}
+@media(max-width:360px){.actions .reroll svg{display:none}.entry .actions{gap:3px}.bonus{font-size:12px}}
 
 /* Guided round */
 .lesson{width:min(92vw,450px,max(280px,100svh - 396px))}

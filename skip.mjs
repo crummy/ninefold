@@ -11,10 +11,10 @@ try{
   for(let i=0;i<2;i++){
    assert.equal(await skip.count(),0)
    await page.locator(".scatter[aria-busy=false]").waitFor();await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:"/tmp/left.png"})
-   const left=await page.locator(".actions .gold").boundingBox(),right=await page.locator(".entry .submit").boundingBox()
+   const left=await page.locator(".actions .reroll").boundingBox(),right=await page.locator(".entry .submit").boundingBox()
    console.log(left,right);assert.ok(left.x<right.x&&left.y===right.y)
    assert.equal(await page.locator(".status").count(),0)
-   await page.locator('.gold').tap()
+   await page.locator('.reroll').tap()
   }
   assert.equal((await skip.boundingBox()).y,(await page.locator(".entry .submit").boundingBox()).y)
   await page.locator(".die").first().tap();await page.waitForTimeout(300);await page.screenshot({path:"/tmp/controls.png"});await skip.tap()
